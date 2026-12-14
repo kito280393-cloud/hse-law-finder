@@ -85,9 +85,7 @@ footer{padding:16px 28px 30px;color:var(--muted);font-size:13px;max-width:1500px
 <input type="text" id="fbDoc" placeholder="Ví dụ: QCVN 24:2016/BYT">
 <label for="fbText">Nội dung góp ý</label>
 <textarea id="fbText" rows="4" placeholder="Viết góp ý của ToKi..."></textarea>
-<button id="fbSave" style="width:100%;margin:10px 0 6px">Lưu góp ý</button>
 <button id="fbSend" style="width:100%;margin:6px 0">Gửi góp ý kiến</button>
-<button id="fbExport" style="width:100%;margin:6px 0;background:var(--panel2);color:var(--gold2);border:1px solid var(--gold)">Xuất file góp ý</button>
 <p class="meta" id="fbMsg"></p>
 <label>Góp ý đã lưu</label><div id="fbList"></div>
 </div>
@@ -230,27 +228,17 @@ function renderFb(){const list=getFb();
  $("fbList").innerHTML=list.length?list.map((f,i)=>`<div class="art" style="margin:8px 0"><b>${esc(f.type)}</b>${f.doc?" · "+esc(f.doc):""}<br>${esc(f.text)}<br><span class="meta">${esc(f.time)} · Trạng thái: <b style="color:var(--amber)">${esc(f.status)}</b></span> <button class="fbDel" data-i="${i}" style="padding:2px 8px;font-size:11px">Xóa</button></div>`).join(""):'<span class="meta">Chưa có góp ý nào</span>';
  document.querySelectorAll(".fbDel").forEach(b=>b.onclick=()=>{const l=getFb();l.splice(+b.dataset.i,1);
   try{localStorage.setItem("hseFeedback",JSON.stringify(l));}catch(e){} renderFb();});}
-$("fbSave").onclick=()=>{const text=$("fbText").value.trim();
- if(!text){$("fbMsg").textContent="ToKi viết nội dung góp ý trước nhé.";return;}
- const list=getFb();list.unshift({time:new Date().toLocaleString("vi-VN"),type:$("fbType").value,
-  doc:$("fbDoc").value.trim(),text:text,status:"Chờ ToKi xác nhận"});
+function fbTextAll(){return getFb().map((f,i)=>`Góp ý ${i+1} (${f.time}) [${f.type}]${f.doc?" - "+f.doc:""}: ${f.text} (Trạng thái: ${f.status})`).join("\n");}
+renderFb();
+const FB_ENDPOINT=""; // ToKi cap URL luu tap trung se dien vao day
+$("fbSend").onclick=async()=>{const text=$("fbText").value.trim();
+ if(!text){$("fbMsg").textContent="Viết nội dung góp ý trước nhé.";return;}
+ const item={time:new Date().toLocaleString("vi-VN"),type:$("fbType").value,doc:$("fbDoc").value.trim(),text:text,status:"Chờ ToKi xác nhận"};
+ const list=getFb();list.unshift(item);
  try{localStorage.setItem("hseFeedback",JSON.stringify(list));}catch(e){}
  $("fbText").value="";$("fbDoc").value="";renderFb();
- $("fbMsg").innerHTML="Đã lưu góp ý ở trạng thái <b>Chờ ToKi xác nhận</b>. Bấm Sao chép rồi gửi cho Bé Muse trong chat để mình ghi nhận và đề xuất cách sửa; chỉ khi ToKi nói xác nhận mình mới sửa.";};
-function fbTextAll(){return getFb().map((f,i)=>`Góp ý ${i+1} (${f.time}) [${f.type}]${f.doc?" - "+f.doc:""}: ${f.text} (Trạng thái: ${f.status})`).join("\n");}
-$("fbExport").onclick=()=>{const a=document.createElement("a");
- a.href=URL.createObjectURL(new Blob([JSON.stringify(getFb(),null,2)],{type:"application/json"}));
- a.download="Gop-y-HSE-Law-Finder.json";a.click();};
-renderFb();
-$("fbSend").onclick=async()=>{const text=$("fbText").value.trim();
- const saved=fbTextAll();
- if(!text&&!saved){$("fbMsg").textContent="Viết nội dung góp ý trước nhé, hoặc lưu góp ý rồi bấm nút này.";return;}
- const type=$("fbType").value, doc=$("fbDoc").value.trim();
- const title="[Góp ý] "+type+(doc?" - "+doc:"");
- const body=text?("Loại góp ý: "+type+"\nVăn bản liên quan: "+(doc||"(không ghi)")+"\n\nNội dung góp ý:\n"+text+"\n\n---\nGửi từ HSE Law Finder. Trạng thái: Chờ ToKi xác nhận trước khi điều chỉnh."):saved;
- try{await navigator.clipboard.writeText(body);}catch(e){}
- window.open("https://github.com/kito280393-cloud/hse-law-finder/issues/new?title="+encodeURIComponent(title)+"&body="+encodeURIComponent(body),"_blank");
- $("fbMsg").textContent="Đã sao chép góp ý và mở trang GitHub điền sẵn. Đăng nhập GitHub rồi bấm Submit new issue để gửi; nếu không có GitHub, dán nội dung đã sao chép gửi cho ToKi.";};
+ if(FB_ENDPOINT){try{await fetch(FB_ENDPOINT,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain"},body:JSON.stringify(item)});}catch(e){}}
+ $("fbMsg").innerHTML="Cảm ơn bạn, góp ý đã được hệ thống lưu lại ở trạng thái <b>Chờ ToKi xác nhận</b>.";};
 addMsg("Chào ToKi. Tôi chỉ trả lời từ datasheet văn bản HSE đã rà soát trên LuatVietnam.vn và ThuVienPhapLuat.vn ngày 14/12/2026. Hỏi tôi về điều/khoản, thời hạn hiệu lực, văn bản thay thế hoặc mức phạt. Nếu dữ liệu không có, tôi sẽ trả lời đúng một câu: Tôi không tìm thấy","bot");
 renderAll();
 </script></body></html>

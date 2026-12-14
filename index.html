@@ -230,14 +230,14 @@ function renderFb(){const list=getFb();
   try{localStorage.setItem("hseFeedback",JSON.stringify(l));}catch(e){} renderFb();});}
 function fbTextAll(){return getFb().map((f,i)=>`Góp ý ${i+1} (${f.time}) [${f.type}]${f.doc?" - "+f.doc:""}: ${f.text} (Trạng thái: ${f.status})`).join("\n");}
 renderFb();
-const FB_ENDPOINT=""; // ToKi cap URL luu tap trung se dien vao day
+const FB_FORM="https://docs.google.com/forms/d/e/1FAIpQLScc-qSpr75_8TVniRiR80gY4wx_gpClXUQkU9rKE1TxEjv12Q/formResponse";
 $("fbSend").onclick=async()=>{const text=$("fbText").value.trim();
  if(!text){$("fbMsg").textContent="Viết nội dung góp ý trước nhé.";return;}
  const item={time:new Date().toLocaleString("vi-VN"),type:$("fbType").value,doc:$("fbDoc").value.trim(),text:text,status:"Chờ ToKi xác nhận"};
  const list=getFb();list.unshift(item);
  try{localStorage.setItem("hseFeedback",JSON.stringify(list));}catch(e){}
  $("fbText").value="";$("fbDoc").value="";renderFb();
- if(FB_ENDPOINT){try{await fetch(FB_ENDPOINT,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain"},body:JSON.stringify(item)});}catch(e){}}
+ try{const fd=new FormData();fd.append("entry.1701024418",item.time);fd.append("entry.1707891372",item.type);fd.append("entry.1981232490",item.doc);fd.append("entry.1126809200",item.text);await fetch(FB_FORM,{method:"POST",mode:"no-cors",body:fd});}catch(e){}
  $("fbMsg").innerHTML="Cảm ơn bạn, góp ý đã được hệ thống lưu lại ở trạng thái <b>Chờ ToKi xác nhận</b>.";};
 addMsg("Chào ToKi. Tôi chỉ trả lời từ datasheet văn bản HSE đã rà soát trên LuatVietnam.vn và ThuVienPhapLuat.vn ngày 14/12/2026. Hỏi tôi về điều/khoản, thời hạn hiệu lực, văn bản thay thế hoặc mức phạt. Nếu dữ liệu không có, tôi sẽ trả lời đúng một câu: Tôi không tìm thấy","bot");
 renderAll();

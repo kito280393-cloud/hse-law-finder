@@ -118,7 +118,7 @@ const $=id=>document.getElementById(id);
 function norm(s){return (s||"").toLowerCase().replace(/đ/g,"d").normalize("NFD").replace(/[\u0300-\u036f]/g,"");}
 function esc(s){return (s||"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));}
 function filtered(){const f=$("fieldFilter").value,st=$("statusFilter").value;
- return DOCS.filter(d=>(!f||d.field===f)&&(!st||d.status===st));}
+ return DOCS.filter(d=>(!f||d.field===f)&&(!st?d.status!=="het_hieu_luc":d.status===st));}
 const STOP=new Set("bao nhieu lau mot lan khong bi con co la gi cua va trong theo nao khi thi de cho cac nhung duoc phai hay ve voi tai tu den tren duoi sau truoc nay do ra vao len xuong rat se da dang can muon hoi biet xem giup toi minh ban neu ma o a u nhe vay sao the ai dau may moi tung qua hon nhat cung chi van nen vi".split(" "));
 function hasWord(hay,t){return new RegExp("(?<![a-z0-9])"+t.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"(?![a-z0-9])").test(hay);}
 function searchDocs(q){
@@ -126,7 +126,9 @@ function searchDocs(q){
  const terms=nq.split(/[^a-z0-9/]+/).filter(t=>t.length>=2&&!STOP.has(t)); if(!terms.length) return [];
  const bigrams=terms.slice(0,-1).map((t,i)=>t+" "+terms[i+1]);
  const out=[];
- for(const d of filtered()){
+ const _f=$("fieldFilter").value;
+ for(const d of DOCS.filter(x=>!_f||x.field===_f)){
+  if(d.status==="het_hieu_luc"&&!(nq.includes(norm(d.number))||nq.includes("het hieu luc")||nq.includes("con hieu luc")))continue;
   const titleHay=norm(d.title+" "+d.number+" "+d.field), kwHay=norm(d.keywords);
   const hayDoc=norm([d.title,d.number,d.field,d.type,d.summary,d.keywords,d.replaced_by,d.replacement_note].join(" "));
   const matchedTerms=new Set();const matchedBigrams=new Set();

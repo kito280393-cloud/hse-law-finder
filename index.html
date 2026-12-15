@@ -40,6 +40,12 @@ button:hover{filter:brightness(1.08)}
 mark{background:#6b5410;color:#ffe9a8;padding:0 2px;border-radius:3px}
 a{color:var(--gold2)}
 table{width:100%;border-collapse:collapse;font-size:13px}
+.readerGrid{display:grid;grid-template-columns:1.6fr 1fr;gap:16px}
+@media(max-width:900px){.readerGrid{grid-template-columns:1fr}}
+.readerCol{border:1px solid var(--line);border-radius:12px;padding:16px;background:var(--panel2)}
+.readerCol h3{margin:0 0 10px;color:var(--gold2);font-size:15px;text-transform:uppercase;letter-spacing:.5px}
+.relChip{display:inline-block;margin:3px 4px 3px 0;padding:5px 10px;border:1px solid var(--line);border-radius:14px;font-size:12.5px;cursor:pointer;background:var(--panel)}
+.relChip:hover{border-color:var(--gold);color:var(--gold2)}
 th,td{border:1px solid var(--line);padding:8px;vertical-align:top;text-align:left;line-height:1.5}
 th{background:#241f10;color:var(--gold2);position:sticky;top:0}
 tr.expired td{background:#2c1714}tr.partial td{background:#2a2110}tr.future td{background:#26230f}
@@ -96,9 +102,10 @@ footer{padding:16px 28px 30px;color:var(--muted);font-size:13px;max-width:1500px
 <div id="chat"></div>
 <div class="ask"><input type="text" id="question" placeholder="Ví dụ: khám sức khỏe định kỳ bao lâu một lần? / không xây dựng phương án chữa cháy bị phạt bao nhiêu?">
 <button id="askBtn">Tìm kiếm</button></div></div>
-<div class="tabs"><div class="tab active" id="tabResults">Kết quả chi tiết</div><div class="tab" id="tabSheet">Datasheet văn bản HSE</div></div>
+<div class="tabs"><div class="tab active" id="tabResults">Kết quả chi tiết</div><div class="tab" id="tabReader">Đọc luật</div><div class="tab" id="tabSheet">Datasheet văn bản HSE</div></div>
 <div class="card" style="border-radius:0 14px 14px 14px">
 <div id="results"><p class="meta">Đặt câu hỏi ở khung chatbot, hoặc chọn bộ lọc để xem toàn bộ danh mục văn bản.</p></div>
+<div id="reader" class="hidden"><p class="meta">Bấm nút <b>Đọc luật</b> ở bất kỳ văn bản nào để đọc nội dung và bản phân tích tại đây.</p></div>
 <div id="sheet" class="hidden"><div class="wrap"><table id="sheetTable"></table></div></div>
 </div>
 </section>
@@ -158,7 +165,7 @@ function docHTML(d,arts){
  const show=(arts&&arts.length)?arts:d.articles;
  for(const a of show)h+=`<div class="art"><b>${esc(a.loc)}</b> — ${esc(a.content)}</div>`;
  if(d.replaced_by||d.replacement_note)h+=`<div class="replace"><b>⚠ Thay thế / sửa đổi:</b> ${esc(d.replaced_by)}${d.replacement_note?`<br><b>Nội dung thay thế &amp; lưu ý:</b> ${esc(d.replacement_note)}`:""}</div>`;
- h+=`<p><button class="bmBtn" data-id="${d.id}" style="padding:6px 12px;font-size:12.5px">★ Đánh dấu</button> <a href="${d.url}" target="_blank" rel="noopener">Mở văn bản gốc trên ${esc(d.source)} ↗</a></p></div>`;
+ h+=`<p><button class="readBtn" data-id="${d.id}" style="padding:6px 12px;font-size:12.5px">📖 Đọc luật</button> <button class="dlBtn" data-id="${d.id}" style="padding:6px 12px;font-size:12.5px">⬇ Tải hồ sơ luật</button> <button class="bmBtn" data-id="${d.id}" style="padding:6px 12px;font-size:12.5px">★ Đánh dấu</button> <a href="${d.url}" target="_blank" rel="noopener">Mở văn bản gốc trên ${esc(d.source)} ↗</a></p></div>`;
  return h;
 }
 function addMsg(text,who){const div=document.createElement("div");div.className="msg "+who;div.innerHTML=text;$("chat").appendChild(div);$("chat").scrollTop=$("chat").scrollHeight;}
@@ -191,8 +198,10 @@ function renderSheet(){
 function renderAll(){$("results").innerHTML=filtered().map(d=>docHTML(d,null)).join("")||'<p class="meta">Không có văn bản khớp bộ lọc.</p>';renderSheet();}
 function showTab(which){
  $("tabResults").classList.toggle("active",which==="results");
+ $("tabReader").classList.toggle("active",which==="reader");
  $("tabSheet").classList.toggle("active",which==="sheet");
  $("results").classList.toggle("hidden",which!=="results");
+ $("reader").classList.toggle("hidden",which!=="reader");
  $("sheet").classList.toggle("hidden",which!=="sheet");
 }
 const fields=[...new Set(DOCS.map(d=>d.field))];
@@ -202,7 +211,7 @@ for(const s of suggestions){const c=document.createElement("span");c.className="
 $("askBtn").onclick=()=>{const q=$("question").value.trim();if(q){answer(q);$("question").value="";}};
 $("question").addEventListener("keydown",e=>{if(e.key==="Enter")$("askBtn").click();});
 $("fieldFilter").onchange=renderAll;$("statusFilter").onchange=renderAll;
-$("tabResults").onclick=()=>showTab("results");$("tabSheet").onclick=()=>showTab("sheet");
+$("tabResults").onclick=()=>showTab("results");$("tabReader").onclick=()=>showTab("reader");$("tabSheet").onclick=()=>showTab("sheet");
 
 function saveHist(q){try{let h=JSON.parse(localStorage.getItem("hseHist")||"[]");h=[q,...h.filter(x=>x!==q)].slice(0,8);localStorage.setItem("hseHist",JSON.stringify(h));renderHist();}catch(e){}}
 function renderHist(){try{const h=JSON.parse(localStorage.getItem("hseHist")||"[]");
@@ -212,7 +221,54 @@ function getBm(){try{return JSON.parse(localStorage.getItem("hseBm")||"[]");}cat
 function renderBm(){const ids=getBm();const docs=DOCS.filter(d=>ids.includes(d.id));
  $("bookmarks").innerHTML=docs.length?docs.map(d=>`<span class="chip bmChip" data-id="${d.id}">${esc(d.number)}</span>`).join(""):'<span class="meta">Chưa có — bấm ★ Đánh dấu ở văn bản</span>';
  document.querySelectorAll(".bmChip").forEach(c=>c.onclick=()=>{const d=DOCS.find(x=>x.id===c.dataset.id);$("results").innerHTML=docHTML(d,null);bindBm();showTab("results");});}
-function bindBm(){document.querySelectorAll(".bmBtn").forEach(b=>b.onclick=()=>{let ids=getBm();
+
+function dossierHTML(d){
+ const [label]=STATUS[d.status];
+ let arts=d.articles.map(a=>`<div style="border-left:3px solid #c9a227;background:#14141a;padding:10px 12px;margin:10px 0;border-radius:0 8px 8px 0"><b style="color:#e8c766">${esc(a.loc)}</b> — ${esc(a.content)}</div>`).join("");
+ return `<!DOCTYPE html><html lang="vi"><head><meta charset="utf-8"><title>${esc(d.title)} (${esc(d.number)}) — Hồ sơ luật HSE</title>
+<style>body{font-family:"Segoe UI",Arial,sans-serif;background:#0d0d10;color:#f2ead2;max-width:900px;margin:auto;padding:28px;line-height:1.65}h1{color:#e8c766;font-size:24px}h2{color:#e8c766;font-size:17px;margin-top:26px}.meta{color:#b8b0a0}.box{border:1px dashed #ffb35c;background:#3a2410;padding:12px;border-radius:8px}a{color:#e8c766}</style></head><body>
+<h1>${esc(d.title)}</h1>
+<p class="meta">${esc(d.type)} ${esc(d.number)} · Lĩnh vực: ${esc(d.field)} · Tình trạng: <b>${label}</b><br>Ban hành: ${esc(d.issued)} · Hiệu lực: ${esc(d.eff_from)}${d.eff_to?" · Hết hiệu lực: "+esc(d.eff_to):""} · Rà soát: 15/12/2026</p>
+<h2>Tóm tắt</h2><p>${esc(d.summary)}</p>
+<h2>Điều/khoản trọng yếu (${d.articles.length})</h2>${arts||"<p>Chưa có điều/khoản chi tiết trong datasheet.</p>"}
+<h2>Thay thế / sửa đổi</h2><div class="box"><b>Văn bản thay thế/sửa đổi:</b> ${esc(d.replaced_by||"—")}<br><b>Nội dung thay thế &amp; lưu ý:</b> ${esc(d.replacement_note||"—")}</div>
+<h2>Văn bản gốc</h2><p><a href="${d.url}">${esc(d.source)} — mở văn bản gốc</a></p>
+<p class="meta">Hồ sơ trích từ công cụ Tra cứu pháp luật - Nhanh - Chính xác - Hiệu quả của ToKi. Nội dung là tóm tắt có cấu trúc kèm điều/khoản đã kiểm chứng, không thay thế văn bản gốc/hợp nhất khi dùng cho hồ sơ thật.</p>
+</body></html>`;
+}
+function downloadDossier(d){
+ const name=(d.number+" "+d.title).replace(/[\\/:*?"<>|]/g,"-").slice(0,120)+".html";
+ const a=document.createElement("a");
+ a.href=URL.createObjectURL(new Blob([dossierHTML(d)],{type:"text/html;charset=utf-8"}));
+ a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+}
+function openReader(id){
+ const d=DOCS.find(x=>x.id===id);if(!d)return;
+ const [label,color]=STATUS[d.status];
+ const rel=DOCS.filter(x=>x.field===d.field&&x.id!==d.id);
+ let left=`<div class="readerCol"><h3>📖 Nội dung luật</h3><div style="font-size:19px;font-weight:700;margin-bottom:6px">${esc(d.title)}</div>`;
+ left+=`<span class="badge" style="background:${color};color:#fff">${label}</span><span class="badge" style="background:#333;color:#f2ead2">${esc(d.field)}</span><span class="badge" style="background:#333;color:#f2ead2">${esc(d.type)} ${esc(d.number)}</span>`;
+ left+=`<div class="meta" style="margin:8px 0">Ban hành: <b>${esc(d.issued)}</b> · Hiệu lực: <b>${esc(d.eff_from)}</b>${d.eff_to?` · Hết hiệu lực: <b>${esc(d.eff_to)}</b>`:""} · Rà soát: 15/12/2026</div>`;
+ left+=`<p style="line-height:1.65">${esc(d.summary)}</p>`;
+ for(const a of d.articles)left+=`<div class="art"><b>${esc(a.loc)}</b> — ${esc(a.content)}</div>`;
+ if(!d.articles.length)left+=`<p class="meta">Văn bản này chưa có điều/khoản chi tiết trong datasheet; mở văn bản gốc để đọc toàn văn.</p>`;
+ left+=`</div>`;
+ let right=`<div class="readerCol"><h3>🔎 Bản phân tích</h3>`;
+ right+=`<p style="line-height:1.7"><b>Tình trạng:</b> ${label}<br><b>Thời hạn hiệu lực:</b> ${esc(d.eff_from)}${d.eff_to?" → "+esc(d.eff_to):" → nay"}</p>`;
+ right+=`<div class="replace"><b>⚠ Luật thay đổi / thay thế:</b> ${esc(d.replaced_by||"Chưa ghi nhận văn bản thay thế/sửa đổi.")}${d.replacement_note?`<br><b>Nội dung thay thế &amp; lưu ý:</b> ${esc(d.replacement_note)}`:""}</div>`;
+ right+=`<p style="margin-top:14px"><button class="dlBtn" data-id="${d.id}" style="padding:8px 14px;font-size:13px">⬇ Tải hồ sơ luật này</button></p>`;
+ right+=`<p><a href="${d.url}" target="_blank" rel="noopener">Mở văn bản gốc trên ${esc(d.source)} ↗</a></p>`;
+ if(rel.length)right+=`<h3 style="margin-top:18px">Văn bản cùng lĩnh vực ${esc(d.field)}</h3>`+rel.map(x=>`<span class="relChip" data-id="${x.id}">${esc(x.number)} · ${STATUS[x.status][0]}</span>`).join("");
+ right+=`<p class="meta" style="margin-top:14px">Bản phân tích dựa trên dữ liệu đã kiểm chứng trong datasheet; trước khi dùng cho hồ sơ thật, đối chiếu văn bản gốc/hợp nhất mới nhất.</p></div>`;
+ $("reader").innerHTML=`<div class="readerGrid">${left}${right}</div>`;
+ showTab("reader");bindBm();
+ document.querySelectorAll(".relChip").forEach(c=>c.onclick=()=>openReader(c.dataset.id));
+ window.scrollTo({top:0,behavior:"smooth"});
+}
+function bindBm(){
+ document.querySelectorAll(".readBtn").forEach(b=>b.onclick=()=>openReader(b.dataset.id));
+ document.querySelectorAll(".dlBtn").forEach(b=>b.onclick=()=>{const d=DOCS.find(x=>x.id===b.dataset.id);if(d)downloadDossier(d);});
+ document.querySelectorAll(".bmBtn").forEach(b=>b.onclick=()=>{let ids=getBm();
  ids=ids.includes(b.dataset.id)?ids.filter(x=>x!==b.dataset.id):[...ids,b.dataset.id];
  try{localStorage.setItem("hseBm",JSON.stringify(ids));}catch(e){} renderBm();});}
 const _renderAll=renderAll; renderAll=function(){_renderAll();bindBm();};

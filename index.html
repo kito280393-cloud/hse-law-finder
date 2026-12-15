@@ -102,10 +102,11 @@ footer{padding:16px 28px 30px;color:var(--muted);font-size:13px;max-width:1500px
 <div id="chat"></div>
 <div class="ask"><input type="text" id="question" placeholder="Ví dụ: khám sức khỏe định kỳ bao lâu một lần? / không xây dựng phương án chữa cháy bị phạt bao nhiêu?">
 <button id="askBtn">Tìm kiếm</button></div></div>
-<div class="tabs"><div class="tab active" id="tabResults">Kết quả chi tiết</div><div class="tab" id="tabReader">Đọc luật</div><div class="tab" id="tabSheet">Datasheet văn bản HSE</div></div>
+<div class="tabs"><div class="tab active" id="tabResults">Kết quả chi tiết</div><div class="tab" id="tabReader">Đọc luật</div><div class="tab" id="tabSheet">Datasheet văn bản HSE</div><div class="tab" id="tabYear">Tình trạng luật năm 2027</div></div>
 <div class="card" style="border-radius:0 14px 14px 14px">
 <div id="results"><p class="meta">Đặt câu hỏi ở khung chatbot, hoặc chọn bộ lọc để xem toàn bộ danh mục văn bản.</p></div>
 <div id="reader" class="hidden"><p class="meta">Bấm nút <b>Đọc luật</b> ở bất kỳ văn bản nào để đọc nội dung và bản phân tích tại đây.</p></div>
+<div id="year" class="hidden"></div>
 <div id="sheet" class="hidden"><div class="wrap"><table id="sheetTable"></table></div></div>
 </div>
 </section>
@@ -211,9 +212,11 @@ function showTab(which){
  $("tabResults").classList.toggle("active",which==="results");
  $("tabReader").classList.toggle("active",which==="reader");
  $("tabSheet").classList.toggle("active",which==="sheet");
+ $("tabYear").classList.toggle("active",which==="year");
  $("results").classList.toggle("hidden",which!=="results");
  $("reader").classList.toggle("hidden",which!=="reader");
  $("sheet").classList.toggle("hidden",which!=="sheet");
+ $("year").classList.toggle("hidden",which!=="year");
 }
 const fields=[...new Set(DOCS.map(d=>d.field))];
 for(const f of fields){const o=document.createElement("option");o.value=f;o.textContent=f;$("fieldFilter").appendChild(o);}
@@ -222,7 +225,7 @@ for(const s of suggestions){const c=document.createElement("span");c.className="
 $("askBtn").onclick=()=>{const q=$("question").value.trim();if(q){answer(q);$("question").value="";}};
 $("question").addEventListener("keydown",e=>{if(e.key==="Enter")$("askBtn").click();});
 $("fieldFilter").onchange=renderAll;$("statusFilter").onchange=renderAll;
-$("tabResults").onclick=()=>showTab("results");$("tabReader").onclick=()=>showTab("reader");$("tabSheet").onclick=()=>showTab("sheet");
+$("tabResults").onclick=()=>showTab("results");$("tabReader").onclick=()=>showTab("reader");$("tabSheet").onclick=()=>showTab("sheet");$("tabYear").onclick=()=>{renderYear();showTab("year");};
 
 function saveHist(q){try{let h=JSON.parse(localStorage.getItem("hseHist")||"[]");h=[q,...h.filter(x=>x!==q)].slice(0,8);localStorage.setItem("hseHist",JSON.stringify(h));renderHist();}catch(e){}}
 function renderHist(){try{const h=JSON.parse(localStorage.getItem("hseHist")||"[]");
@@ -233,6 +236,30 @@ function renderBm(){const ids=getBm();const docs=DOCS.filter(d=>ids.includes(d.i
  $("bookmarks").innerHTML=docs.length?docs.map(d=>`<span class="chip bmChip" data-id="${d.id}">${esc(d.number)}</span>`).join(""):'<span class="meta">Chưa có — bấm ★ Đánh dấu ở văn bản</span>';
  document.querySelectorAll(".bmChip").forEach(c=>c.onclick=()=>{const d=DOCS.find(x=>x.id===c.dataset.id);$("results").innerHTML=docHTML(d,null);bindBm();showTab("results");});}
 
+
+function renderYear(){
+ const Y="2027";
+ const inYear=UPCOMING.filter(u=>u.date.endsWith("/"+Y));
+ const amended=inYear.filter(u=>/sửa đổi/i.test(u.title));
+ const fresh=inYear.filter(u=>!/sửa đổi/i.test(u.title));
+ const expiring=DOCS.filter(d=>d.eff_to&&d.eff_to.includes(Y));
+ const nextYear=UPCOMING.filter(u=>u.date.endsWith("/2028"));
+ const row=u=>`<div class="art"><b>${esc(u.date)}</b> · <b>${esc(u.doc)}</b> (${esc(u.field)}) — ${esc(u.title)}<br><span class="meta">Chuẩn bị: ${esc(u.prep)}</span></div>`;
+ let h=`<h3 style="color:var(--gold2);margin:4px 0 12px">Tình trạng luật năm ${Y} — thống kê từ dữ liệu đã kiểm chứng (rà soát 15/12/2026)</h3>`;
+ h+=`<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-bottom:16px">
+  <div class="readerCol" style="text-align:center"><div style="font-size:34px;font-weight:800;color:var(--gold2)">${inYear.length}</div><div class="meta">mốc văn bản hiệu lực trong năm ${Y}</div></div>
+  <div class="readerCol" style="text-align:center"><div style="font-size:34px;font-weight:800;color:#ffb35c">${amended.length}</div><div class="meta">luật sửa đổi / thay đổi</div></div>
+  <div class="readerCol" style="text-align:center"><div style="font-size:34px;font-weight:800;color:#5fd08a">${fresh.length}</div><div class="meta">văn bản mới / quy chuẩn mới</div></div>
+  <div class="readerCol" style="text-align:center"><div style="font-size:34px;font-weight:800;color:#ff7a6e">${expiring.length}</div><div class="meta">văn bản hết hiệu lực trong năm ${Y}</div></div></div>`;
+ h+=`<h3 style="color:#ffb35c">Luật sửa đổi / thay đổi hiệu lực năm ${Y} (${amended.length})</h3>`+amended.map(row).join("");
+ h+=`<h3 style="color:#5fd08a;margin-top:18px">Văn bản mới / quy chuẩn mới hiệu lực năm ${Y} (${fresh.length})</h3>`+fresh.map(row).join("");
+ h+=`<h3 style="color:#ff7a6e;margin-top:18px">Văn bản hết hiệu lực năm ${Y} (${expiring.length})</h3>`;
+ h+=expiring.length?expiring.map(d=>`<div class="art"><b>${esc(d.number)}</b> — ${esc(d.title)} · hết hiệu lực ${esc(d.eff_to)}${d.replaced_by?`<br><span class="meta">Thay thế: ${esc(d.replaced_by)}</span>`:""}</div>`).join("")
+   :`<p class="meta">Chưa ghi nhận văn bản nào trong datasheet hết hiệu lực trong năm ${Y}. Lưu ý: mức đóng quỹ tai nạn lao động, bệnh nghề nghiệp 0,3% theo Nghị định 424/2026/NĐ-CP áp dụng đến hết 31/12/2027.</p>`;
+ if(nextYear.length)h+=`<h3 style="color:var(--gold2);margin-top:18px">Mốc đầu năm 2028 đã biết (${nextYear.length})</h3>`+nextYear.map(row).join("");
+ h+=`<p class="meta" style="margin-top:14px">Thống kê tự tính từ mục Sắp có hiệu lực và datasheet; cập nhật hằng tháng sẽ bổ sung khi có văn bản mới ban hành.</p>`;
+ $("year").innerHTML=h;
+}
 function dossierHTML(d){
  const [label]=STATUS[d.status];
  let arts=d.articles.map(a=>`<div style="border-left:3px solid #c9a227;background:#14141a;padding:10px 12px;margin:10px 0;border-radius:0 8px 8px 0"><b style="color:#e8c766">${esc(a.loc)}</b> — ${esc(a.content)}</div>`).join("");

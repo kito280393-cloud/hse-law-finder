@@ -147,8 +147,20 @@ const STOP=new Set("nam them may bao nhieu lau mot lan khong bi con co la gi cua
 let _DF={};function computeDF(){_DF={};for(const d of DOCS){const hay=norm([d.title,d.number,d.field,d.type,d.summary,d.keywords,d.replaced_by,d.replacement_note].concat(d.articles.map(a=>a.loc+" "+a.content+" "+a.kw)).join(" "));for(const t of new Set(hay.split(/[^a-z0-9/]+/)))if(t.length>=2)_DF[t]=(_DF[t]||0)+1;}}computeDF();
 function _weight(t){return Math.log((DOCS.length+1)/((_DF[t]||0)+1))+0.05;}
 function hasWord(hay,t){return new RegExp("(?<![a-z0-9])"+t.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"(?![a-z0-9])").test(hay);}
+const SYN={"bao khoi":"bao chay","ppe":"phuong tien bao ve ca nhan","atvsld":"an toan ve sinh lao dong","pccc":"phong chay chua chay","bhxh":"bao hiem xa hoi","tnld":"tai nan lao dong","bnn":"benh nghe nghiep","nld":"nguoi lao dong","nsdld":"nguoi su dung lao dong"};
+function expandQ(q){for(const k in SYN)q=q.replace(new RegExp("(?<![a-z0-9])"+k+"(?![a-z0-9])","g"),SYN[k]);return q;}
+function intentOf(q){
+ if(/\b(phat|xu phat|vi pham|che tai)\b/.test(q))return "phat";
+ if(/\b(han nop|thoi han|han|khi nao|bao gio)\b/.test(q))return "han";
+ if(q.includes("con hieu luc")||q.includes("het hieu luc"))return "hieu_luc";
+ if(/\b(dieu kien|duoc huong)\b/.test(q))return "dieu_kien";
+ if(/\b(muc dong|muc huong|ty le dong|dong bao nhieu)\b/.test(q))return "muc";
+ return "";}
+const INTENT_KW={phat:["phat"],han:["truoc ngay","thoi han","han"],dieu_kien:["dieu kien"],muc:["muc","ty le"]};
+const INTENT_LABEL={phat:"mức xử phạt",han:"thời hạn / hạn nộp",hieu_luc:"tình trạng hiệu lực",dieu_kien:"điều kiện áp dụng / hưởng chế độ",muc:"mức đóng / mức hưởng"};
 function searchDocs(q){
- const nq=norm(q).trim(); if(!nq) return [];
+ const nq=expandQ(norm(q).trim()); if(!nq) return [];
+ const intent=intentOf(nq);
  let terms=nq.split(/[^a-z0-9/]+/).filter(t=>t.length>=2&&!STOP.has(t)); const _ny=terms.filter(t=>!/^20\d\d$/.test(t)); if(_ny.length)terms=_ny; if(!terms.length) return [];
  const bigrams=terms.slice(0,-1).map((t,i)=>t+" "+terms[i+1]);
  const out=[];
@@ -171,10 +183,12 @@ function searchDocs(q){
    let s=(nq.length>=8&&hayA.includes(nq))?12:0; const aTerms=new Set();
    for(const bg of bigrams)if(hayA.includes(bg)){s+=8;matchedBigrams.add(bg);bg.split(" ").forEach(t=>aTerms.add(t));}
    for(const t of terms)if(hasWord(hayA,t)){s+=2;aTerms.add(t);}
+   if(INTENT_KW[intent]&&INTENT_KW[intent].some(k=>hayA.includes(k)))s+=10;
    if(s>=6||(terms.length<=2&&s>=4)){arts.push([s,a]);aTerms.forEach(t=>matchedTerms.add(t));}
   }
   arts.sort((x,y)=>y[0]-x[0]);
-  const total=score+(arts.length?arts[0][0]:0)+0.3*arts.slice(1,3).reduce((sum,x)=>sum+x[0],0);
+  let total=score+(arts.length?arts[0][0]:0)+0.3*arts.slice(1,3).reduce((sum,x)=>sum+x[0],0);
+  if(d.status==="chua_hieu_luc"&&!/202[7-9]|sap|tuong lai/.test(nq))total*=0.55;
   let ok=terms.length===1
     ? (matchedTerms.has(terms[0])&&(hasWord(titleHay,terms[0])||hasWord(kwHay,terms[0])))
     : (matchedTerms.size>=2&&matchedTerms.size>=0.5*terms.length&&total>=14);
@@ -203,7 +217,8 @@ function answer(q){
  const res=searchDocs(q);
  if(!res.length){addMsg("Tôi không tìm thấy","bot");
   $("results").innerHTML='<p class="meta">Không có văn bản nào trong datasheet khớp với câu hỏi. Tool không tự suy đoán ngoài dữ liệu đã kiểm chứng.</p>';return;}
- let txt=`Tìm thấy <b>${res.length} văn bản</b> liên quan trong datasheet (nguồn LuatVietnam.vn / ThuVienPhapLuat.vn, rà soát 16/12/2026):\n`;
+ const _intent=intentOf(expandQ(norm(q)));
+ let txt=(_intent?`ToKi hiểu câu hỏi của bạn là tra cứu <b>${INTENT_LABEL[_intent]}</b>. `:"")+`Tìm thấy <b>${res.length} văn bản</b> liên quan trong datasheet (nguồn LuatVietnam.vn / ThuVienPhapLuat.vn, rà soát 16/12/2026). Nội dung dưới đây là tóm tắt đúng điều/khoản đã kiểm chứng, không suy diễn; nguyên văn chính xác từng câu chữ xem ở nút <b>Đọc luật</b> hoặc link văn bản gốc:\n`;
  for(const [d,arts] of res.slice(0,5)){
   txt+=`\n• <b>${esc(d.title)}</b> (${esc(d.number)}) — ${STATUS[d.status][0]}, hiệu lực ${esc(d.eff_from)}${d.eff_to?", hết hiệu lực "+esc(d.eff_to):""}.`;
   for(const a of arts.slice(0,3))txt+=`\n   – <b>${esc(a.loc)}</b>: ${esc(a.content)}`;

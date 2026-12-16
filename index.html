@@ -350,7 +350,7 @@ $("fbSend").onclick=async()=>{const text=$("fbText").value.trim();
  try{localStorage.setItem("hseFeedback",JSON.stringify(list));}catch(e){}
  $("fbText").value="";$("fbDoc").value="";renderFb();
  try{const fd=new FormData();fd.append("entry.1701024418",item.time);fd.append("entry.1707891372",item.type);fd.append("entry.1981232490",item.doc);fd.append("entry.1126809200",item.text);await fetch(FB_FORM,{method:"POST",mode:"no-cors",body:fd});}catch(e){}
- $("fbMsg").innerHTML=/^\s*nạp\s*:/i.test(text)?"Đã nhận yêu cầu <b>Nạp</b>. Bé Muse sẽ tự tra luật hiện hành và cập nhật hệ thống; xong sẽ báo <b>Đã nạp xong vui lòng reset lại</b> ngay tại khung góp ý này.":"Cảm ơn bạn, góp ý đã được hệ thống lưu lại ở trạng thái <b>Chờ ToKi xác nhận</b>.";};
+ $("fbMsg").innerHTML=/^\s*nạp\s*:/i.test(text)?"Đã nhận yêu cầu <b>Nạp</b>. Bé Muse sẽ tự tra luật hiện hành và cập nhật hệ thống trong vòng khoảng 30 phút; xong sẽ báo <b>Đã nạp xong vui lòng reset lại</b> ngay tại khung góp ý này, bạn quay lại reset trang sau khoảng 30 phút nhé.":"Cảm ơn bạn, góp ý đã được hệ thống lưu lại ở trạng thái <b>Chờ ToKi xác nhận</b>.";};
 addMsg("Chào ToKi. Tôi chỉ trả lời từ datasheet văn bản HSE đã rà soát trên LuatVietnam.vn và ThuVienPhapLuat.vn ngày 16/12/2026. Hỏi tôi về điều/khoản, thời hạn hiệu lực, văn bản thay thế hoặc mức phạt. Nếu dữ liệu không có, tôi sẽ trả lời đúng một câu: Tôi không tìm thấy","bot");
 renderAll();
 </script></body></html>

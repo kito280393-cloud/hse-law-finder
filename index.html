@@ -168,7 +168,7 @@ function searchDocs(q){
   if(terms.length>=5)ok=ok&&(matchedBigrams.size>=(terms.length>=7?3:2)||(q.length>=8&&hayDoc.includes(q)));
   if(ok)out.push([total,d,arts.map(x=>x[1])]);
  }
- out.sort((a,b)=>b[0]-a[0]); return out.map(x=>[x[1],x[2]]);
+ out.sort((a,b)=>b[0]-a[0]); if(out.length){const top=out[0][0];out.splice(0,out.length,...out.filter(x=>x[0]>=0.35*top));} return out.map(x=>[x[1],x[2]]);
 }
 function docHTML(d,arts){
  const [label,color]=STATUS[d.status];

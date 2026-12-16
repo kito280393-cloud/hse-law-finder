@@ -84,14 +84,14 @@ footer{padding:16px 28px 30px;color:var(--muted);font-size:13px;max-width:1500px
 <label>Văn bản đã đánh dấu</label><div id="bookmarks"></div>
 </div>
 <div class="card" style="margin-top:18px"><h2>Góp ý từ người dùng</h2>
-<p class="meta">Góp ý được lưu lại để Bé Muse đề xuất điều chỉnh. <b style="color:var(--amber)">Mọi thay đổi từ góp ý chỉ thực hiện khi ToKi xác nhận</b> — không tự ý sửa đổi.</p>
+<p class="meta">Góp ý thường được lưu lại chờ ToKi xác nhận. Riêng góp ý bắt đầu bằng từ khóa <b style="color:var(--gold2)">Nạp:</b> kèm nội dung (ví dụ: <i>Nạp: quy định về xe nâng hàng</i>) sẽ được Bé Muse tự động tra luật hiện hành, cập nhật vào hệ thống và báo lại ngay tại khung này.</p><p id="napStatus" style="opacity:.55;font-size:13px;color:var(--gold2);min-height:18px"></p>
 <label for="fbType">Loại góp ý</label><select id="fbType">
 <option>Dữ liệu luật chưa đúng / thiếu</option><option>Chatbot trả lời chưa tốt</option>
 <option>Giao diện khó dùng</option><option>Muốn thêm tính năng</option><option>Khác</option></select>
 <label for="fbDoc">Văn bản liên quan (nếu có)</label>
 <input type="text" id="fbDoc" placeholder="Ví dụ: QCVN 24:2016/BYT">
 <label for="fbText">Nội dung góp ý</label>
-<textarea id="fbText" rows="4" placeholder="Viết góp ý của ToKi..."></textarea>
+<textarea id="fbText" rows="4" placeholder="Viết góp ý... hoặc Nạp: nội dung cần bổ sung vào hệ thống"></textarea>
 <button id="fbSend" style="width:100%;margin:6px 0">Gửi góp ý kiến</button>
 <p class="meta" id="fbMsg"></p>
 <label>Góp ý đã lưu</label><div id="fbList"></div>
@@ -350,7 +350,7 @@ $("fbSend").onclick=async()=>{const text=$("fbText").value.trim();
  try{localStorage.setItem("hseFeedback",JSON.stringify(list));}catch(e){}
  $("fbText").value="";$("fbDoc").value="";renderFb();
  try{const fd=new FormData();fd.append("entry.1701024418",item.time);fd.append("entry.1707891372",item.type);fd.append("entry.1981232490",item.doc);fd.append("entry.1126809200",item.text);await fetch(FB_FORM,{method:"POST",mode:"no-cors",body:fd});}catch(e){}
- $("fbMsg").innerHTML="Cảm ơn bạn, góp ý đã được hệ thống lưu lại ở trạng thái <b>Chờ ToKi xác nhận</b>.";};
+ $("fbMsg").innerHTML=/^\s*nạp\s*:/i.test(text)?"Đã nhận yêu cầu <b>Nạp</b>. Bé Muse sẽ tự tra luật hiện hành và cập nhật hệ thống; xong sẽ báo <b>Đã nạp xong vui lòng reset lại</b> ngay tại khung góp ý này.":"Cảm ơn bạn, góp ý đã được hệ thống lưu lại ở trạng thái <b>Chờ ToKi xác nhận</b>.";};
 addMsg("Chào ToKi. Tôi chỉ trả lời từ datasheet văn bản HSE đã rà soát trên LuatVietnam.vn và ThuVienPhapLuat.vn ngày 16/12/2026. Hỏi tôi về điều/khoản, thời hạn hiệu lực, văn bản thay thế hoặc mức phạt. Nếu dữ liệu không có, tôi sẽ trả lời đúng một câu: Tôi không tìm thấy","bot");
 renderAll();
 </script></body></html>

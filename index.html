@@ -2,7 +2,7 @@
 <html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Tra cứu pháp luật - Nhanh - Chính xác - Hiệu quả | ToKi</title>
 <style>
-:root{--bg:#0d0d10;--panel:#16161b;--panel2:#1d1d24;--gold:#c9a227;--gold2:#e8c766;--text:#f2ead2;--muted:#b8b0a0;--line:#33301f;--red:#ff7a6e;--amber:#ffb35c;--green:#5fd08a}
+:root{--bg:#0d0d10;--panel:#16161b;--panel2:#1d1d24;--gold:#c9a227;--gold2:#e8c766;--text:#f2ead2;--muted:#b8b0a0;--line:#33301f;--red:#ff7a6e;--amber:#ffb35c;--green:#5fd08a;--doc-partial:#241d10;--doc-expired:#241614;--art:#14141a;--replace:#3a2410;--th:#241f10;--tr-expired:#2c1714;--tr-partial:#2a2110;--tr-future:#26230f;--msg-user:#3a2f10;--mark-bg:#6b5410;--mark-fg:#ffe9a8}
 *{box-sizing:border-box}body{margin:0;font-family:"Segoe UI",system-ui,Arial,sans-serif;background:var(--bg);color:var(--text)}
 header{padding:22px 28px 14px;border-bottom:2px solid var(--gold);background:linear-gradient(120deg,#141310,#1d1a10)}
 header h1{margin:0;font-size:26px;letter-spacing:.5px}header h1 span{color:var(--gold2)}
@@ -18,7 +18,7 @@ select,input[type=text],textarea{width:100%;padding:10px;border-radius:9px;borde
 .chip:hover{border-color:var(--gold);color:var(--gold2)}
 #chat{height:460px;overflow-y:auto;display:flex;flex-direction:column;gap:12px;padding-right:4px}
 .msg{max-width:92%;padding:12px 14px;border-radius:14px;line-height:1.6;font-size:14.5px;white-space:pre-wrap}
-.msg.user{align-self:flex-end;background:#3a2f10;border:1px solid var(--gold)}
+.msg.user{align-self:flex-end;background:var(--msg-user);border:1px solid var(--gold)}
 .msg.bot{align-self:flex-start;background:var(--panel2);border:1px solid var(--line)}
 .msg.bot b{color:var(--gold2)}
 .ask{display:flex;gap:10px;margin-top:14px}.ask input{flex:1}
@@ -28,16 +28,16 @@ button:hover{filter:brightness(1.08)}
 .tab{padding:9px 16px;border:1px solid var(--line);border-bottom:0;border-radius:10px 10px 0 0;cursor:pointer;background:var(--panel);color:var(--muted)}
 .tab.active{color:var(--gold2);border-color:var(--gold)}
 .doc{border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:12px 0;background:var(--panel2)}
-.doc.expired{border-color:#7a2a24;background:#241614}
-.doc.partial{border-color:#7a5518;background:#241d10}
-.doc h3{margin:0 0 6px;font-size:16.5px}
+.doc.expired{border-color:#7a2a24;background:var(--doc-expired)}
+.doc.partial{border-color:#7a5518;background:var(--doc-partial)}
+.doc h3{margin:0 0 6px;font-size:16.5px;color:var(--text)}
 .badge{display:inline-block;padding:2px 10px;border-radius:12px;font-size:12px;font-weight:700;margin-right:6px}
 .meta{color:var(--muted);font-size:13px;line-height:1.7}
-.art{margin:10px 0;padding:10px 12px;border-left:3px solid var(--gold);background:#14141a;border-radius:0 8px 8px 0;font-size:14px;line-height:1.6}
+.art{margin:10px 0;padding:10px 12px;border-left:3px solid var(--gold);background:var(--art);border-radius:0 8px 8px 0;font-size:14px;line-height:1.6}
 .art b{color:var(--gold2)}
-.replace{margin-top:10px;padding:10px 12px;border-radius:8px;background:#3a2410;border:1px dashed var(--amber);font-size:13.5px;line-height:1.6}
+.replace{margin-top:10px;padding:10px 12px;border-radius:8px;background:var(--replace);color:var(--text);border:1px dashed var(--amber);font-size:13.5px;line-height:1.6}
 .replace b{color:var(--amber)}
-mark{background:#6b5410;color:#ffe9a8;padding:0 2px;border-radius:3px}
+mark{background:var(--mark-bg);color:var(--mark-fg);padding:0 2px;border-radius:3px}
 a{color:var(--gold2)}
 table{width:100%;border-collapse:collapse;font-size:13px}
 .readerGrid{display:grid;grid-template-columns:1.6fr 1fr;gap:16px}
@@ -47,15 +47,15 @@ table{width:100%;border-collapse:collapse;font-size:13px}
 .relChip{display:inline-block;margin:3px 4px 3px 0;padding:5px 10px;border:1px solid var(--line);border-radius:14px;font-size:12.5px;cursor:pointer;background:var(--panel)}
 .relChip:hover{border-color:var(--gold);color:var(--gold2)}
 th,td{border:1px solid var(--line);padding:8px;vertical-align:top;text-align:left;line-height:1.5}
-th{background:#241f10;color:var(--gold2);position:sticky;top:0}
-tr.expired td{background:#2c1714}tr.partial td{background:#2a2110}tr.future td{background:#26230f}
+th{background:var(--th);color:var(--gold2);position:sticky;top:0}
+tr.expired td{background:var(--tr-expired)}tr.partial td{background:var(--tr-partial)}tr.future td{background:var(--tr-future)}
 .wrap{overflow:auto;max-height:640px}
 footer{padding:16px 28px 30px;color:var(--muted);font-size:13px;max-width:1500px;margin:auto;line-height:1.6}
 .hidden{display:none}
-body.light{--bg:#f5f1e6;--panel:#fffdf6;--panel2:#f3ecd9;--gold:#9a7b12;--gold2:#7a5f08;--text:#2a2410;--muted:#6b6248;--line:#d8cba0}
+body.light{--bg:#f5f1e6;--panel:#fffdf6;--panel2:#faf5e8;--gold:#9a7b12;--gold2:#6e5606;--text:#241d08;--muted:#5d543a;--line:#d8cba0;--amber:#9a5a00;--doc-partial:#fdf3dd;--doc-expired:#fdecea;--art:#fffdf6;--replace:#fdf0dc;--th:#f3e5bb;--tr-expired:#fdecea;--tr-partial:#fdf3dd;--tr-future:#f7f3df;--msg-user:#f3e5bb;--mark-bg:#ffe082;--mark-fg:#4a3800}
 body.light header{background:linear-gradient(120deg,#fff8e1,#f3e5bb)}
 body.light .art{background:#fbf6e6}body.light .msg.bot{background:#fbf6e6}
-body.blue{--bg:#0a1220;--panel:#101c30;--panel2:#16263f;--gold:#3f8cff;--gold2:#8fc1ff;--text:#e6f0ff;--muted:#9db4d4;--line:#274a75}
+body.blue{--bg:#0a1220;--panel:#101c30;--panel2:#16263f;--gold:#3f8cff;--gold2:#8fc1ff;--text:#e6f0ff;--muted:#9db4d4;--line:#274a75;--doc-partial:#1a2438;--doc-expired:#2a1a20;--art:#0d1830;--replace:#24304a;--th:#12294a;--tr-expired:#2a1a20;--tr-partial:#1a2438;--tr-future:#16263f;--msg-user:#1d3a63;--mark-bg:#2f5aa8;--mark-fg:#eaf2ff}
 body.blue header{background:linear-gradient(120deg,#0d1a2e,#12294a)}
 #uiPanel{position:fixed;top:16px;right:16px;z-index:50;width:280px;box-shadow:0 8px 30px rgba(0,0,0,.45)}
 #uiBtn{position:fixed;top:16px;right:16px;z-index:51;padding:9px 16px;font-size:13px}
@@ -97,7 +97,7 @@ body.blue header{background:linear-gradient(120deg,#0d1a2e,#12294a)}
 <label>Văn bản đã đánh dấu</label><div id="bookmarks"></div>
 </div>
 <div class="card" style="margin-top:18px"><h2>Góp ý từ người dùng</h2>
-<p class="meta">Góp ý thường được lưu lại chờ ToKi xác nhận. Riêng góp ý bắt đầu bằng từ khóa <b style="color:var(--gold2)">Nạp:</b> kèm nội dung (ví dụ: <i>Nạp: quy định về xe nâng hàng</i>) sẽ được Bé Muse tự động tra luật hiện hành, cập nhật vào hệ thống và báo lại ngay tại khung này.</p><p id="napStatus" style="opacity:.55;font-size:13px;color:var(--gold2);min-height:18px">Đã nạp xong vui lòng reset lại — quy định về giám định bệnh nghề nghiệp (Thông tư 60/2025/TT-BYT) (10:12 16/12/2026)</p>
+<p class="meta">Góp ý thường được lưu lại chờ ToKi xác nhận. Riêng góp ý bắt đầu bằng từ khóa <b style="color:var(--gold2)">Nạp:</b> kèm nội dung (ví dụ: <i>Nạp: quy định về xe nâng hàng</i>) sẽ được ToKi tự động tra luật hiện hành, cập nhật vào hệ thống và báo lại ngay tại khung này.</p><p id="napStatus" style="opacity:.55;font-size:13px;color:var(--gold2);min-height:18px">Đã nạp xong vui lòng reset lại — quy định về giám định bệnh nghề nghiệp (Thông tư 60/2025/TT-BYT) (10:12 16/12/2026)</p>
 <label for="fbType">Loại góp ý</label><select id="fbType">
 <option>Dữ liệu luật chưa đúng / thiếu</option><option>Chatbot trả lời chưa tốt</option>
 <option>Giao diện khó dùng</option><option>Muốn thêm tính năng</option><option>Khác</option></select>
@@ -368,8 +368,16 @@ $("fbSend").onclick=async()=>{const text=$("fbText").value.trim();
  try{localStorage.setItem("hseFeedback",JSON.stringify(list));}catch(e){}
  $("fbText").value="";$("fbDoc").value="";renderFb();
  try{const fd=new FormData();fd.append("entry.1701024418",item.time);fd.append("entry.1707891372",item.type);fd.append("entry.1981232490",item.doc);fd.append("entry.1126809200",item.text);await fetch(FB_FORM,{method:"POST",mode:"no-cors",body:fd});}catch(e){}
- $("fbMsg").innerHTML=/^\s*nạp\s*:/i.test(text)?"Đã nhận yêu cầu <b>Nạp</b>. Bé Muse sẽ tự tra luật hiện hành và cập nhật hệ thống trong vòng khoảng 30 phút; xong sẽ báo <b>Đã nạp xong vui lòng reset lại</b> ngay tại khung góp ý này, bạn quay lại reset trang sau khoảng 30 phút nhé.":"Cảm ơn bạn, góp ý đã được hệ thống lưu lại ở trạng thái <b>Chờ ToKi xác nhận</b>.";};
-addMsg("Chào ToKi. Tôi chỉ trả lời từ datasheet văn bản HSE đã rà soát trên LuatVietnam.vn và ThuVienPhapLuat.vn ngày 16/12/2026. Hỏi tôi về điều/khoản, thời hạn hiệu lực, văn bản thay thế hoặc mức phạt. Nếu dữ liệu không có, tôi sẽ trả lời đúng một câu: Tôi không tìm thấy","bot");
+ const napM=text.match(/^\s*nạp\s*:\s*(.+)$/i);
+ let dupNap=false;
+ if(napM){const toks=new Set(norm(napM[1]).split(/[^a-z0-9]+/).filter(t=>t.length>=2));
+  dupNap=list.slice(1).some(f=>{const m2=String(f.text||"").match(/^\s*nạp\s*:\s*(.+)$/i);if(!m2)return false;
+   const t2=new Set(norm(m2[1]).split(/[^a-z0-9]+/).filter(t=>t.length>=2));
+   if(!toks.size||!t2.size)return false;
+   let inter=0;for(const t of toks)if(t2.has(t))inter++;
+   return inter/Math.min(toks.size,t2.size)>=0.7;});}
+ $("fbMsg").innerHTML=dupNap?"<b>Đã nạp nội dung này rồi.</b> Nội dung tương tự đã được gửi trước đó, bạn reset trang để xem dữ liệu mới nhất nhé.":/^\s*nạp\s*:/i.test(text)?"Đã nhận yêu cầu <b>Nạp</b>. ToKi sẽ tự tra luật hiện hành và cập nhật hệ thống trong vòng khoảng 30 phút; xong sẽ báo <b>Đã nạp xong vui lòng reset lại</b> ngay tại khung góp ý này, bạn quay lại reset trang sau khoảng 30 phút nhé.":"Cảm ơn bạn, góp ý đã được hệ thống lưu lại ở trạng thái <b>Chờ ToKi xác nhận</b>.";};
+addMsg("Chào bạn, tôi là ToKi. Tôi chỉ trả lời từ datasheet văn bản HSE đã rà soát trên LuatVietnam.vn và ThuVienPhapLuat.vn ngày 16/12/2026. Hỏi tôi về điều/khoản, thời hạn hiệu lực, văn bản thay thế hoặc mức phạt. Nếu dữ liệu không có, tôi sẽ trả lời đúng một câu: Tôi không tìm thấy","bot");
 function applyUI(){let s={};try{s=JSON.parse(localStorage.getItem("hseUI")||"{}");}catch(e){}
  document.body.className=s.theme||"";document.body.style.fontFamily=s.font||"";
  const z=(s.size||100)/100;document.body.style.zoom=z;

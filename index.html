@@ -52,12 +52,25 @@ tr.expired td{background:#2c1714}tr.partial td{background:#2a2110}tr.future td{b
 .wrap{overflow:auto;max-height:640px}
 footer{padding:16px 28px 30px;color:var(--muted);font-size:13px;max-width:1500px;margin:auto;line-height:1.6}
 .hidden{display:none}
+body.light{--bg:#f5f1e6;--panel:#fffdf6;--panel2:#f3ecd9;--gold:#9a7b12;--gold2:#7a5f08;--text:#2a2410;--muted:#6b6248;--line:#d8cba0}
+body.light header{background:linear-gradient(120deg,#fff8e1,#f3e5bb)}
+body.light .art{background:#fbf6e6}body.light .msg.bot{background:#fbf6e6}
+body.blue{--bg:#0a1220;--panel:#101c30;--panel2:#16263f;--gold:#3f8cff;--gold2:#8fc1ff;--text:#e6f0ff;--muted:#9db4d4;--line:#274a75}
+body.blue header{background:linear-gradient(120deg,#0d1a2e,#12294a)}
+#uiPanel{position:fixed;top:16px;right:16px;z-index:50;width:280px;box-shadow:0 8px 30px rgba(0,0,0,.45)}
+#uiBtn{position:fixed;top:16px;right:16px;z-index:51;padding:9px 16px;font-size:13px}
 </style></head><body>
 <header>
 <h1>Tra cứu pháp luật <span>- Nhanh - Chính xác - Hiệu quả</span></h1>
 <p>Công cụ tra cứu văn bản pháp luật an toàn vệ sinh lao động, phòng cháy chữa cháy &amp; cứu nạn cứu hộ, bảo vệ môi trường, hóa chất, điện, xây dựng. Dữ liệu rà soát từ <b>LuatVietnam.vn</b> và <b>ThuVienPhapLuat.vn</b> ngày 16/12/2026. Nội dung trong tool là tóm tắt có cấu trúc kèm điều/khoản và link nguồn để đọc văn bản gốc.</p>
 <span class="rule">QUY TẮC CỐT LÕI: chỉ trả lời từ dữ liệu đã kiểm chứng trong datasheet — không tìm thấy thì trả lời “Tôi không tìm thấy”, tuyệt đối không bịa điều khoản, số hiệu hay mức phạt.</span>
 </header>
+<button id="uiBtn">⚙ Tùy chỉnh giao diện</button>
+<div id="uiPanel" class="card hidden"><h2>Tùy chỉnh giao diện</h2>
+<label for="uiTheme">Giao diện</label><select id="uiTheme"><option value="">Đen vàng (mặc định)</option><option value="light">Sáng</option><option value="blue">Xanh dương</option></select>
+<label for="uiFont">Phông chữ</label><select id="uiFont"><option value="">Segoe UI (mặc định)</option><option value="Arial, sans-serif">Arial</option><option value="'Times New Roman', serif">Times New Roman</option><option value="Verdana, sans-serif">Verdana</option><option value="'Courier New', monospace">Courier New</option></select>
+<label for="uiSize">Cỡ chữ: <span id="uiSizeVal">100%</span></label><input type="range" id="uiSize" min="85" max="140" step="5" value="100" style="width:100%">
+<button id="uiReset" style="width:100%;margin-top:10px;background:var(--panel2);color:var(--gold2);border:1px solid var(--gold)">Đặt lại mặc định</button></div>
 <main>
 <aside>
 <div class="card"><h2>Bộ lọc</h2>
@@ -352,5 +365,15 @@ $("fbSend").onclick=async()=>{const text=$("fbText").value.trim();
  try{const fd=new FormData();fd.append("entry.1701024418",item.time);fd.append("entry.1707891372",item.type);fd.append("entry.1981232490",item.doc);fd.append("entry.1126809200",item.text);await fetch(FB_FORM,{method:"POST",mode:"no-cors",body:fd});}catch(e){}
  $("fbMsg").innerHTML=/^\s*nạp\s*:/i.test(text)?"Đã nhận yêu cầu <b>Nạp</b>. Bé Muse sẽ tự tra luật hiện hành và cập nhật hệ thống trong vòng khoảng 30 phút; xong sẽ báo <b>Đã nạp xong vui lòng reset lại</b> ngay tại khung góp ý này, bạn quay lại reset trang sau khoảng 30 phút nhé.":"Cảm ơn bạn, góp ý đã được hệ thống lưu lại ở trạng thái <b>Chờ ToKi xác nhận</b>.";};
 addMsg("Chào ToKi. Tôi chỉ trả lời từ datasheet văn bản HSE đã rà soát trên LuatVietnam.vn và ThuVienPhapLuat.vn ngày 16/12/2026. Hỏi tôi về điều/khoản, thời hạn hiệu lực, văn bản thay thế hoặc mức phạt. Nếu dữ liệu không có, tôi sẽ trả lời đúng một câu: Tôi không tìm thấy","bot");
+function applyUI(){let s={};try{s=JSON.parse(localStorage.getItem("hseUI")||"{}");}catch(e){}
+ document.body.className=s.theme||"";document.body.style.fontFamily=s.font||"";
+ const z=(s.size||100)/100;document.body.style.zoom=z;
+ $("uiTheme").value=s.theme||"";$("uiFont").value=s.font||"";$("uiSize").value=s.size||100;$("uiSizeVal").textContent=(s.size||100)+"%";}
+function saveUI(){const s={theme:$("uiTheme").value,font:$("uiFont").value,size:+$("uiSize").value};
+ try{localStorage.setItem("hseUI",JSON.stringify(s));}catch(e){}applyUI();}
+$("uiBtn").onclick=()=>$("uiPanel").classList.toggle("hidden");
+$("uiTheme").onchange=saveUI;$("uiFont").onchange=saveUI;$("uiSize").oninput=saveUI;
+$("uiReset").onclick=()=>{try{localStorage.removeItem("hseUI");}catch(e){}applyUI();};
+applyUI();
 renderAll();
 </script></body></html>
